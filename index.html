@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài học Vật Lý 8: Đòn Bẩy - Thầy Lâm</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Cấu hình MathJax để hiển thị công thức -->
+    <script>
+      MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']] // Cho phép $...$ và \(...\)
+        },
+        chtml: {
+          fontURL: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/output/chtml/fonts/woff-v2' // Sử dụng CommonHTML
+        },
+        svg: {
+          fontCache: 'global'
+        }
+      };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+    <!-- Thêm font Inter cho đẹp -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* Sử dụng font Inter làm font chữ chính */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Ẩn thanh cuộn cho thanh điều hướng tab trên di động */
+        #tab-nav::-webkit-scrollbar {
+            display: none;
+        }
+        #tab-nav {
+            -ms-overflow-style: none; /* IE and Edge */
+            scrollbar-width: none; /* Firefox */
+        }
+
+        /* ----- Animation cho SVG ----- */
+        
+        /* Animation cho SVG 1: Đòn bẩy bập bênh */
+        @keyframes seesaw {
+            0%, 100% {
+                transform: rotate(-8deg);
+            }
+            50% {
+                transform: rotate(8deg);
+            }
+        }
+        .lever-animation {
+            /* Điểm tựa là (150, 100) */
+            transform-origin: 150px 100px;
+            animation: seesaw 3s ease-in-out infinite;
+        }
+
+        /* Animation cho SVG 2: Xe cút kít */
+        @keyframes wheelbarrow-lift {
+            0%, 100% {
+                transform: rotate(0deg);
+            }
+            50% {
+                transform: rotate(-12deg);
+            }
+        }
+        .wheelbarrow-animation {
+            /* Điểm tựa là bánh xe (30, 100) */
+            transform-origin: 30px 100px;
+            animation: wheelbarrow-lift 2.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-yellow-50 text-gray-800">
+
+    <!-- ===== TRANG BÌA (COVER PAGE) ===== -->
+    <div id="cover-page" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-green-500 to-yellow-400 text-white p-8 text-center transition-opacity duration-500">
+        <h1 class="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">
+            Bài học Vật Lý 8
+        </h1>
+        <p class="text-3xl sm:text-4xl md:text-5xl font-medium mt-4" style="text-shadow: 1px 1px 3px rgba(0,0,0,0.2);">
+            Chủ đề: Đòn Bẩy
+        </p>
+        <p class="text-xl sm:text-2xl mt-8 opacity-90">
+            Với Thầy Lâm
+        </p>
+        
+        <!-- Nút Bắt đầu học (Kiểu Primary) -->
+        <button id="start-button" class="mt-12 px-10 py-4 text-lg font-bold text-white bg-gradient-to-r from-green-600 to-green-800 rounded-full shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-2xl focus:outline-none focus:ring-4 focus:ring-green-300">
+            Bắt đầu học
+        </button>
+    </div>
+
+    <!-- ===== NỘI DUNG CHÍNH (HIDDEN BAN ĐẦU) ===== -->
+    <main id="main-content" class="max-w-6xl mx-auto p-4 sm:p-8 hidden transition-opacity duration-500">
+        
+        <!-- Tiêu đề và giới thiệu của Thầy Lâm -->
+        <header class="text-center mb-8 relative"> <!-- Thêm 'relative' để định vị nút hamburger -->
+            <h2 class="text-4xl font-bold text-green-800">Bài học về Đòn Bẩy</h2>
+            <p class="text-lg text-gray-600 mt-2">"Góc kể chuyện Vật Lý của Thầy Lâm"</p>
+
+            <!-- NÚT HAMBURGER (MỚI) - Chỉ hiển thị trên di động -->
+            <button id="nav-toggle-button" class="md:hidden absolute top-0 right-0 p-2 rounded-md text-gray-600 hover:text-green-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-green-500">
+                <span class="sr-only">Mở menu</span>
+                <!-- Icon Hamburger (sẽ thay đổi bằng JS) -->
+                <svg class="h-8 w-8" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                </svg>
+            </button>
+        </header>
+
+        <!-- ===== HỆ THỐNG TAB ===== -->
+        <div>
+            <!-- Thanh điều hướng Tab (Dạng cuộn ngang trên di động) -->
+            <!-- 
+                THAY ĐỔI: Thêm 'hidden' (để ẩn mặc định trên mobile) và 'md:flex' (để hiện trên desktop)
+                VÀ 'md:justify-center' (để canh giữa trên desktop)
+            -->
+            <nav id="tab-nav" class="hidden md:flex md:justify-center border-b border-gray-300 overflow-x-auto whitespace-nowrap pb-1">
+                <!-- 
+                  Lớp "whitespace-nowrap" và "overflow-x-auto" là mấu chốt 
+                  để tạo thanh cuộn ngang (slidebar) trên di động.
+                -->
+                <div class="flex space-x-2 sm:space-x-4">
+                    <button data-tab-target="tab-welcome" class="tab-button flex-shrink-0 py-3 px-5 text-lg font-medium text-green-700 border-b-4 border-green-600" aria-selected="true">
+                        Chào mừng
+                    </button>
+                    <button data-tab-target="tab-definition" class="tab-button flex-shrink-0 py-3 px-5 text-lg font-medium text-gray-500 hover:text-green-600 border-b-4 border-transparent hover:border-green-300" aria-selected="false">
+                        Định nghĩa & Công thức
+                    </button>
+                    <button data-tab-target="tab-story" class="tab-button flex-shrink-0 py-3 px-5 text-lg font-medium text-gray-500 hover:text-green-600 border-b-4 border-transparent hover:border-green-300" aria-selected="false">
+                        Câu chuyện & Ví dụ
+                    </button>
+                    <button data-tab-target="tab-quiz" class="tab-button flex-shrink-0 py-3 px-5 text-lg font-medium text-gray-500 hover:text-green-600 border-b-4 border-transparent hover:border-green-300" aria-selected="false">
+                        Kiểm tra
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Các Panel nội dung của Tab -->
+            <div id="tab-panels" class="mt-8">
+                
+                <!-- Tab 1: Chào mừng -->
+                <div id="tab-welcome" class="tab-panel p-6 bg-white rounded-2xl shadow-lg space-y-6">
+                    <h3 class="text-3xl font-bold text-green-700">Chào các em!</h3>
+                    <p class="text-lg leading-relaxed text-gray-700">
+                        Thầy là Lâm đây. Hôm nay, chúng ta sẽ tạm gác lại những công thức khô khan để cùng nhau khám phá một trong những phát minh vĩ đại nhất của loài người, một thứ mà ngay cả một đứa trẻ cũng có thể dùng để nâng một vật nặng. Đó chính là <strong class="text-green-700">Đòn Bẩy</strong>.
+                    </p>
+                    <p class="text-lg leading-relaxed text-gray-700">
+                        Các em có biết không, vạn vật trong tự nhiên đều tuân theo những quy luật vật lý kỳ diệu. Đòn bẩy không chỉ là một thanh gỗ, nó là một <strong class="text-yellow-600">nguyên tắc về sự cân bằng</strong>. Giống như trong cuộc sống, khi chúng ta biết đặt "điểm tựa" đúng chỗ, chúng ta có thể giải quyết được những vấn đề tưởng chừng như không thể.
+                    </p>
+                    <p class="text-lg leading-relaxed text-gray-700">
+                        Trong bài học này, thầy sẽ kể cho các em nghe câu chuyện về Ac-si-met, và chúng ta sẽ xem làm thế nào mà cái bập bênh, cái kéo, hay thậm chí là cái... kìm cắt móng tay lại hoạt động. Hãy cùng nhau khám phá nhé!
+                    </p>
+                </div>
+
+                <!-- Tab 2: Định nghĩa & Công thức -->
+                <div id="tab-definition" class="tab-panel p-6 bg-white rounded-2xl shadow-lg hidden space-y-6">
+                    <h3 class="text-3xl font-bold text-green-700">Đòn bẩy là gì?</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                        <!-- Cột nội dung -->
+                        <div class="space-y-4">
+                            <p class="text-lg leading-relaxed">
+                                Đòn bẩy là một máy cơ đơn giản, về cơ bản là một vật rắn (thường là một thanh cứng) quay quanh một điểm cố định gọi là <strong class="text-yellow-600">Điểm tựa (O)</strong>.
+                            </p>
+                            <p class="text-lg leading-relaxed">
+                                Nó giúp chúng ta thay đổi độ lớn và hướng của lực tác dụng, thường là để nâng một vật nặng <strong class="text-red-600">(Trọng lực $P$ hay $F_2$)</strong> với một lực nhỏ hơn <strong class="text-blue-600">(Lực tác dụng $F$ hay $F_1$)</strong>.
+                            </p>
+                            <h4 class="text-2xl font-semibold text-green-700 pt-4">Công thức cân bằng Đòn bẩy</h4>
+                            <p class="text-lg">
+                                Khi đòn bẩy cân bằng, ta có công thức:
+                            </p>
+                            <!-- Công thức MathJax -->
+                            <div class="text-center text-2xl font-medium bg-gray-100 p-4 rounded-lg">
+                                $$F_1 \cdot d_1 = F_2 \cdot d_2$$
+                            </div>
+                            <ul class="list-disc list-inside text-lg space-y-2">
+                                <li><strong>$F_1$</strong>: Lực tác dụng (đơn vị: Newton - N)</li>
+                                <li><strong>$d_1$</strong>: Cánh tay đòn của lực $F_1$ (khoảng cách từ $F_1$ đến điểm tựa O)</li>
+                                <li><strong>$F_2$</strong>: Lực cản của vật (trọng lượng vật) (đơn vị: N)</li>
+                                <li><strong>$d_2$</strong>: Cánh tay đòn của lực $F_2$ (khoảng cách từ $F_2$ đến điểm tựa O)</li>
+                            </ul>
+                        </div>
+                        
+                        <!-- Cột Mô phỏng SVG -->
+                        <div class="w-full bg-gray-50 rounded-lg p-4 border border-gray-200">
+                            <h4 class="text-xl font-semibold text-center mb-2 text-gray-700">Mô phỏng: Bập bênh</h4>
+                            <svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
+                                <title>Mô phỏng đòn bẩy bập bênh</title>
+                                <!-- Nền đất -->
+                                <rect x="0" y="120" width="300" height="30" fill="#a16207" />
+                                <!-- Điểm tựa (O) -->
+                                <path d="M 140 120 L 150 100 L 160 120 Z" fill="#4a5568" />
+                                
+                                <!-- Thanh đòn bẩy (animation) -->
+                                <g class="lever-animation">
+                                    <rect x="50" y="95" width="200" height="10" fill="#65a30d" rx="2" />
+                                    <!-- Lực F1 (bên trái) -->
+                                    <rect x="60" y="75" width="30" height="20" fill="#3b82f6" />
+                                    <text x="75" y="70" font-size="12" fill="#3b82f6" text-anchor="middle">F₁</text>
+                                    
+                                    <!-- Lực F2 (bên phải) -->
+                                    <rect x="210" y="75" width="30" height="20" fill="#dc2626" />
+                                    <text x="225" y="70" font-size="12" fill="#dc2626" text-anchor="middle">F₂</text>
+                                </g>
+                                
+                                <!-- Chú thích cánh tay đòn -->
+                                <line x1="60" y1="110" x2="150" y2="110" stroke="#3b82f6" stroke-dasharray="2 2" />
+                                <text x="105" y="118" font-size="10" fill="#3b82f6" text-anchor="middle">d₁</text>
+                                <line x1="150" y1="110" x2="240" y2="110" stroke="#dc2626" stroke-dasharray="2 2" />
+                                <text x="195" y="118" font-size="10" fill="#dc2626" text-anchor="middle">d₂</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Câu chuyện & Ví dụ -->
+                <div id="tab-story" class="tab-panel p-6 bg-white rounded-2xl shadow-lg hidden space-y-6">
+                    <h3 class="text-3xl font-bold text-green-700">Câu chuyện ngụ ngôn về Đòn bẩy</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                        <!-- Cột Mô phỏng SVG -->
+                        <div class="w-full bg-gray-50 rounded-lg p-4 border border-gray-200 order-2 md:order-1">
+                            <h4 class="text-xl font-semibold text-center mb-2 text-gray-700">Mô phỏng: Xe cút kít</h4>
+                            <svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
+                                <title>Mô phỏng xe cút kít</title>
+                                <!-- Nền đất -->
+                                <rect x="0" y="120" width="300" height="30" fill="#a16207" />
+                                
+                                <g class="wheelbarrow-animation">
+                                    <!-- Thùng xe (Tải F2) -->
+                                    <path d="M 60 70 L 150 70 L 130 100 L 40 100 Z" fill="#dc2626" />
+                                    <text x="95" y="90" font-size="12" fill="white" text-anchor="middle">F₂ (Tải)</text>
+                                    
+                                    <!-- Tay cầm (Lực F1) -->
+                                    <path d="M 130 100 L 250 80 L 250 90 L 140 110 Z" fill="#65a30d" />
+                                    <text x="230" y="75" font-size="12" fill="#3b82f6" text-anchor="middle">F₁ (Nâng)</text>
+                                </g>
+                                
+                                <!-- Bánh xe (Điểm tựa O) -->
+                                <circle cx="30" cy="100" r="20" fill="#4a5568" stroke="black" stroke-width="2" />
+                                <circle cx="30" cy="100" r="5" fill="white" />
+                                <text x="30" y="130" font-size="10" fill="black" text-anchor="middle">O (Tựa)</text>
+                            </svg>
+                        </div>
+                        
+                        <!-- Cột nội dung -->
+                        <div class="space-y-4 order-1 md:order-2">
+                            <p class="text-lg leading-relaxed text-gray-700">
+                                Các em có nhớ câu nói nổi tiếng của nhà bác học vĩ đại Ac-si-met không?
+                            </p>
+                            <blockquote class="border-l-4 border-yellow-500 bg-yellow-50 p-4 rounded-r-lg">
+                                <p class="text-xl italic font-medium text-yellow-700">
+                                    "Hãy cho tôi một điểm tựa, tôi sẽ nhấc bổng Trái Đất lên!"
+                                </p>
+                            </blockquote>
+                            <p class="text-lg leading-relaxed">
+                                Thầy Lâm tin rằng ông không hề nói đùa. Câu nói này thể hiện trọn vẹn sức mạnh của đòn bẩy. Nếu $d_1$ (cánh tay đòn của lực tác dụng) lớn hơn $d_2$ (cánh tay đòn của vật) rất nhiều, thì $F_1$ (lực ta cần) sẽ nhỏ hơn $F_2$ (vật nặng) rất nhiều!
+                            </p>
+                            <h4 class="text-2xl font-semibold text-green-700 pt-4">Ví dụ thực tế</h4>
+                            <ul class="list-disc list-inside text-lg space-y-2">
+                                <li><strong>Cái kéo:</strong> Điểm tựa ở ốc vít, lực tay ta là $F_1$, lực cắt giấy là $F_2$.</li>
+                                <li><strong>Xe cút kít (Mô phỏng):</strong> Bánh xe là điểm tựa (O), vật nặng (F2) ở giữa, tay ta nâng (F1) ở cuối. $d_1$ dài hơn $d_2$ nên ta nâng được vật nặng dễ dàng.</li>
+                                <li><strong>Cái mở nắp chai:</strong> Điểm tựa ở mép chai, ta tác dụng lực ở cán.</li>
+                            </ul>
+                            
+                            <!-- Nút mở Phet Sim (Kiểu Secondary) -->
+                            <div class="pt-4">
+                                <button id="open-phet-modal" class="w-full sm:w-auto px-6 py-3 text-base font-medium text-white bg-green-600 rounded-lg shadow transform transition-all duration-200 hover:bg-green-700 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-green-400">
+                                    Xem Thí Nghiệm Cân Bằng (Phet)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 4: Kiểm tra -->
+                <div id="tab-quiz" class="tab-panel hidden">
+                    <h3 class="text-3xl font-bold text-green-700 mb-6">Bài kiểm tra 15 phút</h3>
+                    <p class="text-lg text-gray-700 mb-6">
+                        Bây giờ, hãy vận dụng kiến thức vừa học để hoàn thành bài kiểm tra nhanh dưới đây nhé. Chúc các em làm bài tốt!
+                    </p>
+                    <!-- Iframe nhúng bài kiểm tra -->
+                    <div class="w-full h-[75vh] bg-gray-100 rounded-lg overflow-hidden shadow-inner border border-gray-300">
+                        <iframe 
+                            src="https://phy8-20251031.netlify.app/" 
+                            class="w-full h-full border-0"
+                            title="Bài kiểm tra Đòn bẩy"
+                            allowfullscreen>
+                            Đang tải bài kiểm tra...
+                        </iframe>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ===== MODAL THÍ NGHIỆM PHET (HIDDEN BAN ĐẦU) ===== -->
+    <div id="phet-modal" class="fixed inset-0 z-40 bg-black bg-opacity-80 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-6xl h-[90vh] flex flex-col overflow-hidden">
+            <!-- Header của Modal -->
+            <div class="flex justify-between items-center p-4 border-b border-gray-200">
+                <h3 class="text-xl font-semibold text-green-800">Thí nghiệm Mô phỏng Phet: Cân Bằng</h3>
+                <button id="close-phet-modal" class="text-gray-500 hover:text-red-600 text-3xl font-bold leading-none">&times;</button>
+            </div>
+            <!-- Body của Modal (chứa iframe) -->
+            <div class="flex-1 bg-gray-100">
+                <iframe 
+                    id="phet-iframe"
+                    class="w-full h-full border-0" 
+                    src="https" 
+                    data-src="https://phet.colorado.edu/sims/html/balancing-act/latest/balancing-act_all.html?locale=vi"
+                    title="Mô phỏng Phet: Cân Bằng" 
+                    allowfullscreen>
+                    Đang tải thí nghiệm...
+                </iframe>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- Xử lý Trang Bìa (Cover Page) ---
+            const coverPage = document.getElementById('cover-page');
+            const mainContent = document.getElementById('main-content');
+            const startButton = document.getElementById('start-button');
+
+            startButton.addEventListener('click', () => {
+                // Làm mờ và ẩn trang bìa
+                coverPage.classList.add('opacity-0');
+                setTimeout(() => {
+                    coverPage.classList.add('hidden');
+                }, 500); // khớp với duration-500
+
+                // Hiển thị nội dung chính
+                mainContent.classList.remove('hidden');
+                setTimeout(() => {
+                    mainContent.classList.add('opacity-100');
+                }, 100); // Thêm một độ trễ nhỏ để đảm bảo hiển thị mượt
+            });
+
+            // --- Xử lý Hệ thống Tab & Hamburger ---
+            const navToggleButton = document.getElementById('nav-toggle-button');
+            const tabNav = document.getElementById('tab-nav'); // Lấy thanh nav
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabPanels = document.querySelectorAll('.tab-panel');
+
+            // --- (MỚI) Xử lý Nút Hamburger (Mobile) ---
+            navToggleButton.addEventListener('click', () => {
+                // Bật/tắt lớp 'hidden' trên thanh nav
+                tabNav.classList.toggle('hidden');
+
+                // (MỚI) Thay đổi icon hamburger thành 'X' và ngược lại
+                const icon = navToggleButton.querySelector('svg');
+                if (tabNav.classList.contains('hidden')) {
+                    // Đổi về icon Hamburger
+                    icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />`;
+                } else {
+                    // Đổi thành icon 'X' (đóng)
+                    icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />`;
+                }
+            });
+
+
+            // --- Xử lý Hệ thống Tab ---
+            tabNav.addEventListener('click', (e) => {
+                // Chỉ xử lý khi click vào nút, không phải khoảng trắng
+                const clickedButton = e.target.closest('.tab-button');
+                if (!clickedButton) return;
+
+                // Lấy target panel
+                const targetPanelId = clickedButton.dataset.tabTarget;
+                const targetPanel = document.getElementById(targetPanelId);
+
+                // 1. Tắt active cho tất cả các nút
+                tabButtons.forEach(button => {
+                    button.setAttribute('aria-selected', 'false');
+                    button.classList.remove('text-green-700', 'border-green-600');
+                    button.classList.add('text-gray-500', 'border-transparent', 'hover:text-green-600', 'hover:border-green-300');
+                });
+
+                // 2. Bật active cho nút được click
+                clickedButton.setAttribute('aria-selected', 'true');
+                clickedButton.classList.add('text-green-700', 'border-green-600');
+                clickedButton.classList.remove('text-gray-500', 'border-transparent', 'hover:text-green-600', 'hover:border-green-300');
+
+                // 3. Ẩn tất cả các panel
+                tabPanels.forEach(panel => {
+                    panel.classList.add('hidden');
+                });
+
+                // 4. Hiển thị panel mục tiêu
+                if (targetPanel) {
+                    targetPanel.classList.remove('hidden');
+                }
+            });
+
+            // --- Xử lý Modal Thí nghiệm Phet ---
+            const phetModal = document.getElementById('phet-modal');
+            const openModalButton = document.getElementById('open-phet-modal');
+            const closeModalButton = document.getElementById('close-phet-modal');
+            const phetIframe = document.getElementById('phet-iframe');
+            const phetIframeSrc = phetIframe.dataset.src;
+
+            // Mở Modal
+            openModalButton.addEventListener('click', () => {
+                // Tải iframe chỉ khi mở modal để tiết kiệm tài nguyên
+                if (phetIframe.src !== phetIframeSrc) {
+                    phetIframe.src = phetIframeSrc;
+                }
+                phetModal.classList.remove('hidden');
+            });
+
+            // Đóng Modal (bằng nút X)
+            closeModalButton.addEventListener('click', () => {
+                phetModal.classList.add('hidden');
+                // Dừng iframe để tiết kiệm tài nguyên
+                phetIframe.src = "about:blank";
+            });
+
+            // Đóng Modal (bằng cách click ra ngoài)
+            phetModal.addEventListener('click', (e) => {
+                // Nếu click vào chính phetModal (lớp nền mờ)
+                if (e.target === phetModal) {
+                    phetModal.classList.add('hidden');
+                    phetIframe.src = "about:blank";
+                }
+            });
+
+        });
+    </script>
+
+</body>
+</html>
+
+
